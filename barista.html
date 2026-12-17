@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<meta name="robots" content="noindex">
+<title>{brand} · Barista Queue</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="wrap wrap--wide">
+  <div class="bar">
+    <div>
+      <h1 class="bar__brand"><span data-brand>North Pole Coffee Co.</span></h1>
+      <p class="bar__sub">Barista Queue · <span data-event-date></span></p>
+    </div>
+    <div class="tools">
+      <span class="conn" id="conn" data-state="poll"><span class="conn__dot"></span><span id="conn-text">Connecting…</span></span>
+      <button type="button" class="btn btn--ghost btn--sm" id="sound-toggle" aria-pressed="false">🔕 Sound off</button>
+      <button type="button" class="btn btn--ghost btn--sm" id="refresh">↻ Refresh</button>
+    </div>
+  </div>
+
+  <p class="msg msg--err hidden" id="action-error" role="alert"></p>
+
+  <h2 class="section-title">Active orders <span class="count" id="active-count">0</span></h2>
+  <div class="queue" id="active"></div>
+
+  <h2 class="section-title">Ready for pickup <span class="count" id="ready-count">0</span></h2>
+  <div class="queue" id="ready"></div>
+
+  <details class="done" id="done-details">
+    <summary>Completed (<span id="done-count">0</span>)</summary>
+    <div class="queue" id="done" style="margin-top:10px"></div>
+  </details>
+
+  <div class="actions" style="flex-direction:row; flex-wrap:wrap">
+    <button type="button" class="btn btn--ghost btn--sm" id="clear-completed">Clear Completed</button>
+    <button type="button" class="btn btn--ghost btn--sm" id="reset-queue">Reset Queue</button>
+  </div>
+
+  <p class="footer"><a href="index.html">Guest ordering page</a> · <span id="backend-name"></span></p>
+</main>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  "use strict";
+  const CB = window.CoffeeBar, esc = CB.esc;
+  CB.applyBrand();
+  const $ = id => document.getElementById(id);
+  $("backend-name").textContent = CB.useAppsScript ? "Backend: Google Sheet" : "Backend: " + ((CB.CFG.backend || {}).ntfyServer || "").replace(/^https?:\/\//, "");
+
+  let orders = [];
+  let knownIds = null; // null until first load, so existing orders don't chime
+  const newIds = new Set();
+  const busy = new Set();
+
+  // ---- sound ----
+  let soundOn = false;
+  try { soundOn = localStorage.getItem("xmas-coffee-sound") === "on"; } catch (_) {}
+  let audioCtx = null;
+  function renderSound() {
+    const b = $("sound-toggle");
+    b.setAttribute("aria-pressed", String(soundOn));
+    b.textContent = soundOn ? "🔔 Sound on" : "🔕 Sound off";
+  }
+  function chime() {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      [880, 1174.7, 1568].forEach((f, i) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        const t = audioCtx.currentTime + i * 0.16;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.35, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+        o.connect(g).connect(audioCtx.destination);
+        o.start(t); o.stop(t + 0.55);
+      });
+    } catch (_) {}
+  }
+  $("sound-toggle").addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("xmas-coffee-sound", soundOn ? "on" : "off"); } catch (_) {}
+    renderSound();
+    if (soundOn) chime(); // also unlocks audio on mobile
+  });
+  renderSound();
+
+  // ---- rendering ----
+  function ticket(o) {
+    const badges = [];
+    if (o.milk && o.milk !== "None") badges.push('<span class="badge">' + esc(o.milk) + ' milk</span>');
+    else badges.push('<span class="badge">No milk</span>');
+    if (o.extraShot) badges.push('<span class="badge badge--shot">+ Extra shot</span>');
+    if (o.sweetness) badges.push('<span class="badge">' + esc(o.sweetness) + (o.sweetness === "Regular" ? "" : " sweet") + '</span>');
+    const st = o.status;
+    let actions = "";
+    if (st === "queued") {
+      actions = '<button class="btn btn--cran" data-act="making" data-id="' + esc(o.id) + '">Start Making</button>' +
+                '<button class="btn btn--green" data-act="ready" data-id="' + esc(o.id) + '">Mark Ready</button>';
+    } else if (st === "making") {
+      actions = '<button class="btn btn--green span2" data-act="ready" data-id="' + esc(o.id) + '">Mark Ready</button>' +
+                '<button class="btn btn--ghost span2 btn--sm" data-act="queued" data-id="' + esc(o.id) + '">Undo</button>';
+    } else if (st === "ready") {
+      actions = '<button class="btn btn--gold" data-act="done" data-id="' + esc(o.id) + '">Picked Up / Done</button>' +
+                '<button class="btn btn--ghost" data-act="making" data-id="' + esc(o.id) + '">Undo</button>';
+    } else {
+      actions = '<button class="btn btn--ghost span2 btn--sm" data-act="ready" data-id="' + esc(o.id) + '">Undo (back to Ready)</button>';
+    }
+    const label = st === "making" ? '<span class="badge badge--status">Making</span>' : "";
+    return '<article class="ticket is-' + esc(st) + (newIds.has(o.id) ? " is-new" : "") + '">' +
+      '<div class="ticket__top"><h3 class="ticket__guest">' + esc(o.guest || "Guest") + '</h3>' +
+      '<span class="ticket__time" data-ts="' + esc(o.ts || 0) + '"></span></div>' +
+      '<p class="ticket__drink">' + esc(o.drink || "") + ' ' + label + '</p>' +
+      '<div class="ticket__meta">' + badges.join("") + '</div>' +
+      (o.notes ? '<p class="ticket__note">📝 ' + esc(o.notes) + '</p>' : "") +
+      '<div class="ticket__actions">' + actions + '</div>' +
+    '</article>';
+  }
+  function fill(el, list, emptyText) {
+    el.innerHTML = list.length ? list.map(ticket).join("") : '<div class="empty">' + esc(emptyText) + '</div>';
+  }
+  function render() {
+    const active = orders.filter(o => o.status === "queued" || o.status === "making");
+    const ready = orders.filter(o => o.status === "ready");
+    const done = orders.filter(o => o.status === "done");
+    fill($("active"), active, "No orders waiting. Enjoy the quiet! ☕");
+    fill($("ready"), ready, "Nothing waiting for pickup.");
+    fill($("done"), done, "No completed orders yet.");
+    $("active-count").textContent = active.length;
+    $("ready-count").textContent = ready.length;
+    $("done-count").textContent = done.length;
+    tick();
+  }
+  function tick() {
+    const now = Date.now();
+    document.querySelectorAll(".ticket__time").forEach(el => {
+      const ts = Number(el.dataset.ts) || now;
+      el.textContent = CB.fmtElapsed(now - ts);
+      el.classList.toggle("is-late", now - ts > 10 * 60 * 1000);
+    });
+  }
+  setInterval(tick, 1000);
+
+  // ---- actions ----
+  function showErr(msg) { const e = $("action-error"); e.textContent = msg; e.classList.toggle("hidden", !msg); }
+  async function send(evt, key) {
+    if (busy.has(key)) return;
+    busy.add(key); showErr("");
+    try { await CB.publish(evt); await sub.refresh(); }
+    catch (e) { showErr("Couldn't update the order. Check the connection and try again."); }
+    finally { busy.delete(key); }
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    newIds.delete(b.dataset.id);
+    send({ type: "status", id: b.dataset.id, status: b.dataset.act, ts: Date.now() }, b.dataset.id);
+  });
+  $("clear-completed").addEventListener("click", () => {
+    if (!orders.some(o => o.status === "done")) return;
+    send({ type: "clear", scope: "done", beforeTs: Date.now() }, "clear");
+  });
+  $("reset-queue").addEventListener("click", () => {
+    if (!confirm("Reset the queue? This clears ALL orders from every screen.")) return;
+    send({ type: "clear", beforeTs: Date.now() }, "reset");
+  });
+
+  // ---- live updates ----
+  const sub = CB.subscribe(events => {
+    orders = CB.replay(events);
+    const ids = new Set(orders.map(o => o.id));
+    if (knownIds) {
+      let fresh = false;
+      ids.forEach(id => { if (!knownIds.has(id)) { newIds.add(id); fresh = true; } });
+      if (fresh) { chime(); if (navigator.vibrate) try { navigator.vibrate(200); } catch (_) {} }
+    }
+    knownIds = ids;
+    render();
+  }, state => {
+    $("conn").dataset.state = state;
+    $("conn-text").textContent = state === "live" ? "Live" : state === "poll" ? "Polling" : "Offline";
+  });
+  $("refresh").addEventListener("click", () => sub.refresh());
+  render();
+
+  // keep screen awake on supported tablets
+  if ("wakeLock" in navigator) {
+    const lock = () => navigator.wakeLock.request("screen").catch(() => {});
+    lock();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) lock(); });
+  }
+})();
+</script>
+</body>
+</html>
