@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#0f2a22">
 <title>{brand} · Order</title>
 <meta name="description" content="Order a holiday drink from the Christmas Eve coffee bar.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☕</text></svg>">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -15,6 +17,7 @@
 <body>
 <header class="hero">
   <div class="hero__garland" aria-hidden="true">✦ ❄ ✦ ❄ ✦</div>
+  <img class="hero__logo" data-logo src="assets/logo-badge.png" width="512" height="512" alt="North Pole Coffee Co. logo" decoding="async">
   <p class="hero__eyebrow" data-tagline>Christmas Eve Coffee Bar</p>
   <h1 class="hero__brand" data-brand>North Pole Coffee Co.</h1>
   <p class="hero__date" data-event-date></p>
@@ -31,6 +34,7 @@
     <section id="customize" class="hidden" aria-live="polite">
       <h2 class="section-title">Make it yours <small id="chosen-drink"></small></h2>
       <div class="panel">
+        <div id="option-groups"></div>
         <fieldset class="opt" id="milk-group">
           <legend>Milk</legend>
           <div class="chips" id="milk-chips"></div>
@@ -95,6 +99,43 @@
 
   let selected = null;
   const choice = { milk: "", extraShot: false, sweetness: OPTS.defaultSweetness || "Regular" };
+  const GROUPS = CFG.optionGroups || {};
+  const GROUP_KEYS = Object.keys(GROUPS); // e.g. bean, temperature, style (order = display order)
+  const groupChoice = {};   // current selection per group key
+  const groupShown = {};    // whether the group is shown for the selected drink
+
+  // Resolve a group for a drink, honouring per-drink overrides:
+  //   groups: { key: false } | { key: [choices] } | { key: { choices, default } }
+  function resolveGroup(d, key) {
+    const g = GROUPS[key] || {};
+    if (g.enabled === false) return null;
+    let choices = Array.isArray(g.choices) ? g.choices.slice() : [];
+    let def = g.default;
+    const ov = d && d.groups ? d.groups[key] : undefined;
+    if (ov === false) return null;
+    if (Array.isArray(ov)) choices = ov.slice();
+    else if (ov && typeof ov === "object") {
+      if (ov.enabled === false) return null;
+      if (Array.isArray(ov.choices)) choices = ov.choices.slice();
+      if (ov.default) def = ov.default;
+    }
+    if (!choices.length) return null;
+    if (!choices.includes(def)) def = choices[0];
+    return { label: g.label || key, choices, def };
+  }
+
+  function renderOptionGroups(d) {
+    $("option-groups").innerHTML = GROUP_KEYS.map(key => {
+      const g = resolveGroup(d, key);
+      groupShown[key] = !!g;
+      if (!g) { delete groupChoice[key]; return ""; }
+      // keep the guest's earlier pick if it's still offered for this drink
+      if (!g.choices.includes(groupChoice[key])) groupChoice[key] = g.def;
+      return '<fieldset class="opt" data-group="' + esc(key) + '"><legend>' + esc(g.label) + '</legend><div class="chips">' +
+        g.choices.map(c => chip("grp-" + key, c, c, c === groupChoice[key])).join("") +
+        '</div></fieldset>';
+    }).join("");
+  }
 
   function chip(group, value, label, checked) {
     return '<label class="chip"><input type="radio" name="' + esc(group) + '" value="' + esc(value) + '"' + (checked ? " checked" : "") + '><span>' + esc(label) + '</span></label>';
@@ -135,6 +176,8 @@
     choice.sweetness = sweets.includes(OPTS.defaultSweetness) ? OPTS.defaultSweetness : sweets[0];
     $("sweet-chips").innerHTML = sweets.map(s => chip("sweet", s, s, s === choice.sweetness)).join("");
 
+    renderOptionGroups(d);
+
     $("customize").classList.remove("hidden");
     updateSummary();
     if (scroll) $("customize").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -145,6 +188,7 @@
     if (t.name === "milk") choice.milk = t.value;
     if (t.name === "shot") choice.extraShot = t.value === "yes";
     if (t.name === "sweet") choice.sweetness = t.value;
+    if (t.name && t.name.indexOf("grp-") === 0) groupChoice[t.name.slice(4)] = t.value;
     updateSummary();
   });
   $("notes").addEventListener("input", updateSummary);
@@ -152,7 +196,8 @@
   function updateSummary() {
     if (!selected) return;
     const parts = [];
-    if (choice.milk && choice.milk !== "None") parts.push(choice.milk + " milk");
+    GROUP_KEYS.forEach(key => { if (groupShown[key] && groupChoice[key]) parts.push(groupChoice[key]); });
+    if (choice.milk && choice.milk !== "None") parts.push(/milk$/i.test(choice.milk) ? choice.milk : choice.milk + " milk");
     if (selected.extraShot !== false && choice.extraShot) parts.push("extra shot");
     parts.push(choice.sweetness + " sweetness");
     const note = $("notes").value.trim();
@@ -160,6 +205,12 @@
   }
 
   try { $("guest").value = localStorage.getItem(NAME_KEY) || ""; } catch (_) {}
+
+  function selectedGroups() {
+    const out = {};
+    GROUP_KEYS.forEach(key => { if (groupShown[key] && groupChoice[key]) out[key] = groupChoice[key]; });
+    return out;
+  }
 
   function showError(msg) { const el = $("form-error"); el.textContent = msg; el.classList.remove("hidden"); }
 
@@ -174,6 +225,7 @@
       guest,
       drink: selected.name,
       drinkId: selected.id,
+      ...selectedGroups(),
       milk: choice.milk || "None",
       extraShot: selected.extraShot !== false ? !!choice.extraShot : false,
       sweetness: choice.sweetness,
@@ -197,6 +249,10 @@
   let sub = null, currentOrder = null;
   function renderSummary(o) {
     const rows = [["Drink", o.drink]];
+    // New option groups; older saved orders simply don't have these fields.
+    const keys = GROUP_KEYS.slice();
+    Object.keys(o).forEach(k => { if (!(k in GROUPS) && ["bean", "temperature", "style"].includes(k) && !keys.includes(k)) keys.push(k); });
+    keys.forEach(k => { if (o[k]) rows.push([(GROUPS[k] && GROUPS[k].label) || (k.charAt(0).toUpperCase() + k.slice(1)), o[k]]); });
     if (o.milk && o.milk !== "None") rows.push(["Milk", o.milk]);
     rows.push(["Extra shot", o.extraShot ? "Yes" : "No"]);
     rows.push(["Sweetness", o.sweetness]);

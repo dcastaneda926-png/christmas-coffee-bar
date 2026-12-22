@@ -19,6 +19,21 @@
     document.querySelectorAll("[data-event-date]").forEach(el => { el.textContent = CFG.eventDate || ""; });
     document.querySelectorAll("[data-welcome]").forEach(el => { el.textContent = CFG.welcomeLine || ""; });
     if (CFG.brandName) document.title = document.title.replace("{brand}", CFG.brandName);
+    applyLogo();
+  }
+  // Logo: paths come from config.js (logo: {...}) so it can be swapped in one place.
+  function applyLogo() {
+    const L = CFG.logo || {};
+    if (L.header) {
+      document.querySelectorAll("img[data-logo]").forEach(img => {
+        img.src = L.header;
+        if (!img.getAttribute("alt")) img.alt = (CFG.brandName || "Coffee Bar") + " logo";
+      });
+    }
+    const setLink = (sel, href) => { if (href) document.querySelectorAll(sel).forEach(l => { l.href = href; }); };
+    setLink('link[rel="icon"][sizes="32x32"]', L.favicon);
+    setLink('link[rel="icon"][sizes="192x192"]', L.icon192);
+    setLink('link[rel="apple-touch-icon"]', L.appleTouch);
   }
   function fmtElapsed(ms) {
     const s = Math.max(0, Math.floor(ms / 1000));
