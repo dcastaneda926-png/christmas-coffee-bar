@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a22">
+<meta name="robots" content="noindex">
+<title>North Pole Coffee Co. · Christmas Flavor Vote</title>
+<meta name="description" content="Vote for the Christmas flavor at the North Pole Coffee Co. Christmas Eve coffee bar.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="vote.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero__garland" aria-hidden="true">✦ ❄ ✦ ❄ ✦</div>
+  <img class="hero__logo" src="assets/logo-badge.png" width="512" height="512" alt="North Pole Coffee Co. logo" decoding="async">
+  <p class="hero__eyebrow">Christmas Eve Coffee Bar</p>
+  <h1 class="hero__brand">North Pole Coffee Co.</h1>
+  <p class="hero__date">Thursday, December 24, 2026</p>
+  <div class="divider" aria-hidden="true">☕</div>
+  <p class="hero__welcome">Which Christmas flavor should we make? Pick your favorite and cast your vote.</p>
+</header>
+
+<main class="wrap">
+  <section id="vote-view">
+    <h2 class="section-title">Your name</h2>
+    <div class="panel">
+      <div class="field">
+        <label for="voter-name">So we know who voted</label>
+        <input id="voter-name" type="text" maxlength="30" placeholder="Your name" autocomplete="given-name" enterkeyhint="done">
+      </div>
+    </div>
+
+    <h2 class="section-title">Pick a flavor <small>choose one</small></h2>
+    <div class="menu flavors" id="flavors" role="radiogroup" aria-label="Christmas flavors"></div>
+
+    <div class="actions">
+      <button class="btn btn--gold btn--block btn--lg" id="submit-vote" type="button">Cast my vote</button>
+    </div>
+    <p class="msg msg--err hidden" id="vote-error" role="alert"></p>
+  </section>
+
+  <section id="thanks-view" class="hidden" aria-live="polite">
+    <div class="panel confirm">
+      <div class="confirm__cup" aria-hidden="true">🎄</div>
+      <h2>Thanks for voting<span id="thanks-name"></span>!</h2>
+      <p class="confirm__for">Your vote is saved.</p>
+      <div class="order-card">
+        <h3 id="thanks-flavor"></h3>
+        <p id="thanks-desc" class="thanks-desc"></p>
+      </div>
+      <button class="btn btn--ghost btn--block" id="change-vote" type="button">Change my vote</button>
+    </div>
+  </section>
+
+  <p class="footer">North Pole Coffee Co. · Christmas Eve Coffee Bar 💙</p>
+</main>
+
+<script src="vote-config.js"></script>
+<script src="vote.js"></script>
+</body>
+</html>
