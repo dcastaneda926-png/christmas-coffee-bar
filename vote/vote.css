@@ -30,9 +30,10 @@
 .tally__row.is-leader .tally__fill{background:linear-gradient(90deg,#b4374a,var(--gold-light))}
 .tally__row.is-leader .tally__name::after{content:" ★"; color:var(--gold-light)}
 .table-wrap{overflow-x:auto}
-table.voters{width:100%; border-collapse:collapse; font-size:15px}
+table.voters{width:100%; border-collapse:collapse; font-size:15px; table-layout:fixed}
+table.voters th:nth-child(1){width:30%} table.voters th:nth-child(3){width:34%}
 table.voters th{text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--gold-light); padding:6px 8px; border-bottom:1px solid rgba(201,162,77,.35)}
 table.voters td{padding:10px 8px; border-bottom:1px solid rgba(255,255,255,.07); vertical-align:top; overflow-wrap:anywhere}
-table.voters td.when{white-space:nowrap; color:#cdbf9f; font-size:13.5px}
+table.voters td.when{color:#cdbf9f; font-size:13.5px}
 table.voters .changed{display:block; font-size:12px; color:#cdbf9f}
 .note{margin:18px 4px 0; font-size:13px; color:#bfb6a3; line-height:1.5}

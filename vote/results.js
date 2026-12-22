@@ -96,21 +96,8 @@ function tally(msgs) {
     $("no-voters").classList.toggle("hidden", !!rows.length);
     $("voter-count").textContent = rows.length ? rows.length + (rows.length === 1 ? " voter" : " voters") : "";
 
-    // Retention: ntfy keeps each message ~12 hours. Show when the oldest counted vote drops off.
-    const voteMsgs = msgs.filter(m => m.ev.type === "vote" && m.expires);
-    if (voteMsgs.length) {
-      const newestPerVoter = new Map();
-      voteMsgs.forEach(m => { const k = m.ev.voterId; if (!newestPerVoter.has(k) || newestPerVoter.get(k).time < m.time) newestPerVoter.set(k, m); });
-      const active = votes.map(v => newestPerVoter.get(v.voterId)).filter(Boolean);
-      const firstExp = Math.min(...active.map(m => m.expires * 1000));
-      $("retention-note").textContent = active.length
-        ? "Note: votes are stored on a free message service that keeps each vote for about 12 hours. The earliest vote here drops off around " + fmt(firstExp) + " unless it is refreshed."
-        : "";
-    } else {
-      $("retention-note").textContent = "Note: votes are stored on a free message service that keeps each vote for about 12 hours.";
-    }
+    $("retention-note").textContent = "Votes are saved online, so you can open this page from any device. Each saved vote lasts about 12 hours on the free storage service; a background job re-saves the current votes every few hours to keep them until after Christmas Eve.";
   }
-
   async function refresh() {
     $("refresh").disabled = true;
     try {
