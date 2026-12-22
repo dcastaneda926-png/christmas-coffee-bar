@@ -38,7 +38,7 @@ window.COFFEE_CONFIG = {
   menu: [
     // ---------- DRAFT menu (shown) ----------
     { id: "cortado",         name: "Cortado",               emoji: "☕", desc: "Equal parts espresso & warm milk",                enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "caramel-cortado", name: "Caramel Cortado",       emoji: "🍯", desc: "Cortado sweetened with caramel",                  enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
+    { id: "caramel-cortado", name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png", emoji: "🍯", desc: "Cortado sweetened with caramel",                  enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
     { id: "banana-latte",    name: "Banana Latte",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk", enabled: true, milk: ["Banana Milk", "Whole", "Oat", "Half-and-Half"], defaultMilk: "Banana Milk" },
     { id: "christmas-latte", name: "Christmas Latte (TBD)", emoji: "🎄", desc: "Our holiday special — details coming soon",       enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
 

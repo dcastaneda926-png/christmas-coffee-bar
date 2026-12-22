@@ -145,7 +145,7 @@
   $("menu").innerHTML = menu.map(d =>
     '<button type="button" class="drink" data-id="' + esc(d.id) + '" aria-pressed="false">' +
       (d.kidFriendly ? '<span class="drink__tag">Kids</span>' : '') +
-      '<span class="drink__emoji" aria-hidden="true">' + esc(d.emoji || "☕") + '</span>' +
+      (d.icon ? '<span class="drink__emoji" aria-hidden="true"><img class="drink__icon" src="' + esc(d.icon) + '" alt=""></span>' : '<span class="drink__emoji" aria-hidden="true">' + esc(d.emoji || "☕") + '</span>') +
       '<span class="drink__name">' + esc(d.name) + '</span>' +
       '<span class="drink__desc">' + esc(d.desc || "") + '</span>' +
     '</button>').join("");
