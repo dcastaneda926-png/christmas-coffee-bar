@@ -7,7 +7,7 @@ window.VOTE_CONFIG = {
     { id: "gingerbread",    name: "Gingerbread Latte",    emoji: "🍪", desc: "Ginger, molasses and warm spice" },
     { id: "peppermint",     name: "Peppermint Mocha",     emoji: "🍫", desc: "Chocolate, peppermint and espresso" },
     { id: "eggnog",         name: "Eggnog Latte",         emoji: "🥛", desc: "Espresso, eggnog and nutmeg" },
-    { id: "salted-caramel", name: "Salted Caramel Latte", emoji: "🍮", desc: "Caramel syrup with a pinch of salt" }
+    { id: "sugar-cookie",   name: "Sugar Cookie Latte",   emoji: "⭐", desc: "Buttery sugar cookie and vanilla" }
   ],
   nameMaxLength: 30,
   backend: {
