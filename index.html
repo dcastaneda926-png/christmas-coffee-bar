@@ -166,7 +166,7 @@
   }
 
   // menu
-  $("menu").innerHTML = menu.map(d =>
+  const drinkCard = d =>
     '<button type="button" class="drink" data-id="' + esc(d.id) + '" aria-pressed="false">' +
       (d.kidFriendly ? '<span class="drink__tag">Kids</span>' : '') +
       '<span class="drink__iconwrap" aria-hidden="true">' +
@@ -175,7 +175,21 @@
       '<span class="drink__text"><span class="drink__name">' + esc(d.name) + '</span>' +
       '<span class="drink__desc">' + esc(d.desc || "") + '</span></span>' +
       '<span class="drink__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5 10 17l9-10" fill="none" stroke="#FCF8E7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
-    '</button>').join("");
+    '</button>';
+  const SECTIONS = Array.isArray(CFG.menuSections) ? CFG.menuSections : [];
+  if (SECTIONS.length) {
+    const known = SECTIONS.map(x => x.id);
+    $("menu").innerHTML = SECTIONS.map(sec => {
+      const items = menu.filter(d => d.section === sec.id);
+      if (!items.length) return "";
+      return '<section class="menu-section" aria-label="' + esc(sec.name) + '"><h3 class="menu-section__title">' + esc(sec.name) + '</h3><div class="menu-grid">' + items.map(drinkCard).join("") + '</div></section>';
+    }).join("") + (function () {
+      const rest = menu.filter(d => !known.includes(d.section));
+      return rest.length ? '<div class="menu-grid">' + rest.map(drinkCard).join("") + '</div>' : "";
+    })();
+  } else {
+    $("menu").innerHTML = '<div class="menu-grid">' + menu.map(drinkCard).join("") + '</div>';
+  }
 
   $("menu").addEventListener("click", e => {
     const btn = e.target.closest(".drink");

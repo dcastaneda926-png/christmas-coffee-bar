@@ -56,8 +56,10 @@ button{cursor:pointer}
 .panel{background:var(--card); border-radius:var(--radius); padding:20px 18px 6px; box-shadow:var(--shadow); border:1px solid var(--line)}
 
 /* ---------- drink cards ---------- */
-.menu{display:grid; grid-template-columns:1fr; gap:10px}
-@media (min-width:640px){.menu{grid-template-columns:repeat(2,1fr); gap:12px}}
+.menu{display:flex; flex-direction:column; gap:26px}
+.menu-grid{display:grid; grid-template-columns:1fr; gap:10px}
+@media (min-width:640px){.menu-grid{grid-template-columns:repeat(2,1fr); gap:12px}}
+.menu-section__title{margin:0 4px 10px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
 .drink{position:relative; width:100%; text-align:left; background:var(--card); color:var(--ink);
   border:1.5px solid var(--line); border-radius:18px; padding:14px 48px 14px 14px; min-height:84px;
   display:flex; align-items:center; gap:14px; box-shadow:var(--shadow);
