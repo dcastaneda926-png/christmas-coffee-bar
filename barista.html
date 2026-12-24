@@ -3,50 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2a22">
+<meta name="theme-color" content="#FCF8E7">
 <meta name="robots" content="noindex">
 <title>{brand} · Barista Queue</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="barista">
 <main class="wrap wrap--wide">
   <div class="bar">
     <div class="bar__id">
       <img class="bar__logo" data-logo src="assets/logo-badge.png" width="512" height="512" alt="" decoding="async">
       <div>
+      <p class="bar__eyebrow"><span data-tagline></span></p>
       <h1 class="bar__brand"><span data-brand>North Pole Coffee Co.</span></h1>
       <p class="bar__sub">Barista Queue · <span data-event-date></span></p>
       </div>
     </div>
     <div class="tools">
       <span class="conn" id="conn" data-state="poll"><span class="conn__dot"></span><span id="conn-text">Connecting…</span></span>
-      <button type="button" class="btn btn--ghost btn--sm" id="sound-toggle" aria-pressed="false">🔕 Sound off</button>
-      <button type="button" class="btn btn--ghost btn--sm" id="refresh">↻ Refresh</button>
+      <button type="button" class="btn btn--secondary btn--sm" id="sound-toggle" aria-pressed="false">Sound off</button>
+      <button type="button" class="btn btn--secondary btn--sm" id="refresh">Refresh</button>
     </div>
   </div>
 
   <p class="msg msg--err hidden" id="action-error" role="alert"></p>
 
-  <h2 class="section-title">Active orders <span class="count" id="active-count">0</span></h2>
+  <div class="section-head section-head--row"><h2 class="section-title">Active orders</h2><span class="count" id="active-count">0</span></div>
   <div class="queue" id="active"></div>
 
-  <h2 class="section-title">Ready for pickup <span class="count" id="ready-count">0</span></h2>
+  <div class="section-head section-head--row"><h2 class="section-title">Ready for pickup</h2><span class="count" id="ready-count">0</span></div>
   <div class="queue" id="ready"></div>
 
   <details class="done" id="done-details">
     <summary>Completed (<span id="done-count">0</span>)</summary>
-    <div class="queue" id="done" style="margin-top:10px"></div>
+    <div class="queue" id="done" style="margin-top:12px"></div>
   </details>
 
-  <div class="actions" style="flex-direction:row; flex-wrap:wrap">
-    <button type="button" class="btn btn--ghost btn--sm" id="clear-completed">Clear Completed</button>
-    <button type="button" class="btn btn--ghost btn--sm" id="reset-queue">Reset Queue</button>
+  <div class="actions actions--row">
+    <button type="button" class="btn btn--secondary btn--sm" id="clear-completed">Clear Completed</button>
+    <button type="button" class="btn btn--danger btn--sm" id="reset-queue">Reset Queue</button>
   </div>
 
   <p class="footer"><a href="index.html">Guest ordering page</a> · <span id="backend-name"></span></p>
@@ -74,7 +72,7 @@
   function renderSound() {
     const b = $("sound-toggle");
     b.setAttribute("aria-pressed", String(soundOn));
-    b.textContent = soundOn ? "🔔 Sound on" : "🔕 Sound off";
+    b.textContent = soundOn ? "Sound on" : "Sound off";
   }
   function chime() {
     if (!soundOn) return;
@@ -102,6 +100,7 @@
   renderSound();
 
   // ---- rendering ----
+  const ICE = '<svg class="ice" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg>';
   function ticket(o) {
     const badges = [];
     // Option groups (bean / temperature / style). Older orders without these fields just skip them.
@@ -109,9 +108,9 @@
     const gkeys = Object.keys(GROUPS);
     ["temperature", "style", "bean"].forEach(k => { if (!gkeys.includes(k)) gkeys.push(k); });
     gkeys.forEach(k => {
-      if (o[k]) badges.push('<span class="badge badge--' + esc(k) + '">' + esc(o[k]) + '</span>');
+      if (o[k]) badges.push('<span class="badge badge--' + esc(k) + (k === "temperature" && /^iced$/i.test(o[k]) ? " is-iced" : "") + '">' + (k === "temperature" && /^iced$/i.test(o[k]) ? ICE : "") + esc(o[k]) + '</span>');
     });
-    if (o.milk && o.milk !== "None") badges.push('<span class="badge">' + esc(/milk$/i.test(o.milk) ? o.milk : o.milk + ' milk') + '</span>');
+    if (o.milk && o.milk !== "None") badges.push('<span class="badge badge--milk">' + esc(/^eggnog$/i.test(o.milk) ? "Eggnog" : (/milk$/i.test(o.milk) ? o.milk : o.milk + ' milk')) + '</span>');
     else badges.push('<span class="badge">No milk</span>');
     if (o.extraShot) badges.push('<span class="badge badge--shot">+ Extra shot</span>');
     if (o.sweetness) badges.push('<span class="badge">' + esc(o.sweetness) + (o.sweetness === "Regular" ? "" : " sweet") + '</span>');
@@ -133,9 +132,9 @@
     return '<article class="ticket is-' + esc(st) + (newIds.has(o.id) ? " is-new" : "") + '">' +
       '<div class="ticket__top"><h3 class="ticket__guest">' + esc(o.guest || "Guest") + '</h3>' +
       '<span class="ticket__time" data-ts="' + esc(o.ts || 0) + '"></span></div>' +
-      '<p class="ticket__drink">' + esc(o.drink || "") + ' ' + label + '</p>' +
+      '<p class="ticket__drink">' + esc(o.drink || "") + ' ' + label + (/^iced$/i.test(o.temperature || "") ? '<span class="badge badge--icedpill">' + ICE + 'Iced</span>' : '') + '</p>' +
       '<div class="ticket__meta">' + badges.join("") + '</div>' +
-      (o.notes ? '<p class="ticket__note">📝 ' + esc(o.notes) + '</p>' : "") +
+      (o.notes ? '<p class="ticket__note"><span>Note</span>' + esc(o.notes) + '</p>' : "") +
       '<div class="ticket__actions">' + actions + '</div>' +
     '</article>';
   }
@@ -146,7 +145,7 @@
     const active = orders.filter(o => o.status === "queued" || o.status === "making");
     const ready = orders.filter(o => o.status === "ready");
     const done = orders.filter(o => o.status === "done");
-    fill($("active"), active, "No orders waiting. Enjoy the quiet! ☕");
+    fill($("active"), active, "No orders waiting. Enjoy the quiet.");
     fill($("ready"), ready, "Nothing waiting for pickup.");
     fill($("done"), done, "No completed orders yet.");
     $("active-count").textContent = active.length;

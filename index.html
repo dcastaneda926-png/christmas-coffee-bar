@@ -3,85 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f2a22">
+<meta name="theme-color" content="#FCF8E7">
 <title>{brand} · Order</title>
 <meta name="description" content="Order a holiday drink from the Christmas Eve coffee bar.">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="guest">
 <header class="hero">
-  <div class="hero__garland" aria-hidden="true">✦ ❄ ✦ ❄ ✦</div>
-  <img class="hero__logo" data-logo src="assets/logo-badge.png" width="512" height="512" alt="North Pole Coffee Co. logo" decoding="async">
-  <p class="hero__eyebrow" data-tagline>Christmas Eve Coffee Bar</p>
-  <h1 class="hero__brand" data-brand>North Pole Coffee Co.</h1>
-  <p class="hero__date" data-event-date></p>
-  <div class="divider" aria-hidden="true">☕</div>
-  <p class="hero__welcome" data-welcome></p>
+  <div class="hero__inner">
+    <img class="hero__logo" data-logo src="assets/logo-badge.png" width="512" height="512" alt="North Pole Coffee Co. logo" decoding="async">
+    <p class="hero__eyebrow" data-tagline>Christmas Eve Coffee Bar</p>
+    <h1 class="hero__brand" data-brand>North Pole Coffee Co.</h1>
+    <p class="hero__date" data-event-date></p>
+    <p class="hero__welcome" data-welcome></p>
+  </div>
 </header>
 
 <main class="wrap">
   <!-- ORDER FORM -->
   <section id="order-view">
-    <h2 class="section-title">Choose your drink</h2>
+    <div class="section-head">
+      <h2 class="section-title">Choose your drink</h2>
+      <p class="section-sub">Every drink is available hot or iced.</p>
+    </div>
     <div class="menu" id="menu" role="group" aria-label="Drink menu"></div>
 
-    <section id="customize" class="hidden" aria-live="polite">
-      <h2 class="section-title">Make it yours <small id="chosen-drink"></small></h2>
+    <section id="customize" class="customize hidden" aria-live="polite">
+      <div class="section-head">
+        <h2 class="section-title">Make it yours</h2>
+        <p class="section-sub" id="chosen-drink"></p>
+      </div>
       <div class="panel">
         <div id="option-groups"></div>
-        <fieldset class="opt" id="milk-group">
+
+        <div class="opt opt--row hidden" id="milk-row">
+          <span class="opt__label">Milk</span>
+          <span class="opt__value" id="milk-value"></span>
+        </div>
+        <fieldset class="opt hidden" id="milk-group">
           <legend>Milk</legend>
           <div class="chips" id="milk-chips"></div>
         </fieldset>
+
         <fieldset class="opt" id="shot-group">
           <legend>Extra shot</legend>
-          <div class="chips" id="shot-chips"></div>
+          <div class="seg" id="shot-chips"></div>
         </fieldset>
         <fieldset class="opt" id="sweet-group">
           <legend>Sweetness</legend>
-          <div class="chips" id="sweet-chips"></div>
+          <div class="seg" id="sweet-chips"></div>
         </fieldset>
-        <div class="field">
-          <label for="notes">Anything else? <span style="font-weight:400;color:#cdbf9f">(optional)</span></label>
-          <input id="notes" type="text" maxlength="80" placeholder="e.g. extra hot, no whip, light foam" autocomplete="off">
+
+        <div class="fields">
+          <div class="field">
+            <label for="notes">Special requests <span class="opt-tag">Optional</span></label>
+            <input id="notes" type="text" maxlength="80" placeholder="e.g. extra hot, light foam" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="guest">Your name</label>
+            <input id="guest" type="text" maxlength="30" placeholder="So we know whose drink it is" autocomplete="given-name" enterkeyhint="send">
+          </div>
         </div>
-        <div class="field">
-          <label for="guest">Your name</label>
-          <input id="guest" type="text" maxlength="30" placeholder="So we know whose drink it is" autocomplete="given-name" enterkeyhint="send">
-        </div>
-        <p class="summary" id="summary"></p>
-        <div class="actions">
-          <button type="button" class="btn btn--gold btn--block btn--lg" id="place-order">Place Order</button>
-        </div>
-        <p class="msg msg--err hidden" id="form-error" role="alert"></p>
       </div>
+
+      <div class="summary" id="summary"></div>
+      <div class="actions">
+        <button type="button" class="btn btn--primary btn--block btn--lg" id="place-order">Place Order</button>
+      </div>
+      <p class="msg msg--err hidden" id="form-error" role="alert"></p>
     </section>
   </section>
 
   <!-- CONFIRMATION -->
   <section id="confirm-view" class="confirm hidden" aria-live="polite">
-    <div class="confirm__cup" aria-hidden="true">🎄</div>
-    <h2 id="confirm-title">Order received!</h2>
+    <div class="confirm__check" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="72" height="72"><circle cx="32" cy="32" r="30" fill="#023724"/><path d="M19 33.5 28 42l17-19" fill="none" stroke="#FCF8E7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="confirm-title">Order received</h2>
     <p class="confirm__for" id="confirm-for"></p>
     <div class="order-card" id="confirm-summary"></div>
+
+    <p class="group-label">Order status</p>
     <ol class="steps" id="status-steps">
-      <li class="step" data-step="queued"><span class="step__dot">1</span><span>Sent to Barista<small>Your order is in the queue</small></span></li>
-      <li class="step" data-step="making"><span class="step__dot">2</span><span>Making Now<small>Your barista is on it</small></span></li>
-      <li class="step" data-step="ready"><span class="step__dot">3</span><span>Ready for Pickup!<small>Come grab your drink</small></span></li>
+      <li class="step" data-step="queued"><span class="step__dot">1</span><span class="step__text">Sent to barista<small>Your order is in the queue</small></span></li>
+      <li class="step" data-step="making"><span class="step__dot">2</span><span class="step__text">Making now<small>Your barista is on it</small></span></li>
+      <li class="step" data-step="ready"><span class="step__dot">3</span><span class="step__text">Ready for pickup<small>We'll call your name</small></span></li>
     </ol>
-    <p class="conn" id="guest-conn" data-state="poll" style="margin:0 auto 8px"><span class="conn__dot"></span><span id="guest-conn-text">Checking status…</span></p>
+    <p class="conn" id="guest-conn" data-state="poll"><span class="conn__dot"></span><span id="guest-conn-text">Checking status…</span></p>
     <div class="actions">
-      <button type="button" class="btn btn--ghost btn--block" id="order-another">Order another drink</button>
+      <button type="button" class="btn btn--secondary btn--block" id="order-another">Order another drink</button>
     </div>
   </section>
 
-  <p class="footer"><span data-brand></span> · Made with holiday cheer</p>
+  <p class="footer"><span data-brand></span> · <span data-event-date></span></p>
 </main>
 
 <script src="config.js"></script>
@@ -104,6 +121,12 @@
   const groupChoice = {};   // current selection per group key
   const groupShown = {};    // whether the group is shown for the selected drink
 
+  function milkLabel(m) {
+    if (!m || m === "None") return "";
+    if (/^eggnog$/i.test(m)) return "Eggnog";
+    return /milk$/i.test(m) ? m : m + " milk";
+  }
+
   // Resolve a group for a drink, honouring per-drink overrides:
   //   groups: { key: false } | { key: [choices] } | { key: { choices, default } }
   function resolveGroup(d, key) {
@@ -121,7 +144,7 @@
     }
     if (!choices.length) return null;
     if (!choices.includes(def)) def = choices[0];
-    return { label: g.label || key, choices, def };
+    return { label: g.label || key, choices, def, segmented: g.control === "segmented" };
   }
 
   function renderOptionGroups(d) {
@@ -131,23 +154,27 @@
       if (!g) { delete groupChoice[key]; return ""; }
       // keep the guest's earlier pick if it's still offered for this drink
       if (!g.choices.includes(groupChoice[key])) groupChoice[key] = g.def;
-      return '<fieldset class="opt" data-group="' + esc(key) + '"><legend>' + esc(g.label) + '</legend><div class="chips">' +
-        g.choices.map(c => chip("grp-" + key, c, c, c === groupChoice[key])).join("") +
+      return '<fieldset class="opt" data-group="' + esc(key) + '"><legend>' + esc(g.label) + '</legend><div class="' + (g.segmented ? "seg" : "chips") + '">' +
+        g.choices.map(c => chip("grp-" + key, c, c, c === groupChoice[key], key)).join("") +
         '</div></fieldset>';
     }).join("");
   }
 
-  function chip(group, value, label, checked) {
-    return '<label class="chip"><input type="radio" name="' + esc(group) + '" value="' + esc(value) + '"' + (checked ? " checked" : "") + '><span>' + esc(label) + '</span></label>';
+  function chip(group, value, label, checked, key) {
+    const cls = "chip" + (key === "temperature" && value === "Iced" ? " chip--iced" : "");
+    return '<label class="' + cls + '"><input type="radio" name="' + esc(group) + '" value="' + esc(value) + '"' + (checked ? " checked" : "") + '><span>' + esc(label) + '</span></label>';
   }
 
   // menu
   $("menu").innerHTML = menu.map(d =>
     '<button type="button" class="drink" data-id="' + esc(d.id) + '" aria-pressed="false">' +
       (d.kidFriendly ? '<span class="drink__tag">Kids</span>' : '') +
-      (d.icon ? '<span class="drink__emoji" aria-hidden="true"><img class="drink__icon" src="' + esc(d.icon) + '" alt=""></span>' : '<span class="drink__emoji" aria-hidden="true">' + esc(d.emoji || "☕") + '</span>') +
-      '<span class="drink__name">' + esc(d.name) + '</span>' +
-      '<span class="drink__desc">' + esc(d.desc || "") + '</span>' +
+      '<span class="drink__iconwrap" aria-hidden="true">' +
+        (d.icon ? '<img class="drink__icon" src="' + esc(d.icon) + '" alt="">' : '<span class="drink__emoji">' + esc(d.emoji || "☕") + '</span>') +
+      '</span>' +
+      '<span class="drink__text"><span class="drink__name">' + esc(d.name) + '</span>' +
+      '<span class="drink__desc">' + esc(d.desc || "") + '</span></span>' +
+      '<span class="drink__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12.5 10 17l9-10" fill="none" stroke="#FCF8E7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
     '</button>').join("");
 
   $("menu").addEventListener("click", e => {
@@ -160,16 +187,24 @@
     if (!d) return;
     selected = d;
     document.querySelectorAll(".drink").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
-    $("chosen-drink").textContent = "· " + d.name;
+    $("chosen-drink").textContent = d.name;
 
-    const milks = d.milk && d.milk.length ? d.milk : ["Whole", "Oat", "Half-and-Half"];
+    const milks = d.milk && d.milk.length ? d.milk : ["Oat"];
     choice.milk = milks.includes(d.defaultMilk) ? d.defaultMilk : milks[0];
-    $("milk-chips").innerHTML = milks.map(m => chip("milk", m, m, m === choice.milk)).join("");
-    $("milk-group").classList.toggle("hidden", milks.length < 2 && milks[0] === "None");
+    if (milks.length < 2) {
+      // single milk: no picker, just show (and record) it
+      $("milk-group").classList.add("hidden");
+      $("milk-row").classList.toggle("hidden", milks[0] === "None");
+      $("milk-value").textContent = milkLabel(milks[0]);
+    } else {
+      $("milk-row").classList.add("hidden");
+      $("milk-group").classList.remove("hidden");
+      $("milk-chips").innerHTML = milks.map(m => chip("milk", m, m, m === choice.milk)).join("");
+    }
 
     const shotAllowed = d.extraShot !== false;
     choice.extraShot = false;
-    $("shot-chips").innerHTML = chip("shot", "no", "No", true) + chip("shot", "yes", "Yes, extra shot", false);
+    $("shot-chips").innerHTML = chip("shot", "no", "No", true) + chip("shot", "yes", "Yes, please", false);
     $("shot-group").classList.toggle("hidden", !shotAllowed);
 
     const sweets = OPTS.sweetness || ["Regular", "Light", "Sugar-Free"];
@@ -180,7 +215,7 @@
 
     $("customize").classList.remove("hidden");
     updateSummary();
-    if (scroll) $("customize").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (scroll) setTimeout(() => $("customize").scrollIntoView({ behavior: "smooth", block: "start" }), 30);
   }
 
   $("customize").addEventListener("change", e => {
@@ -197,11 +232,11 @@
     if (!selected) return;
     const parts = [];
     GROUP_KEYS.forEach(key => { if (groupShown[key] && groupChoice[key]) parts.push(groupChoice[key]); });
-    if (choice.milk && choice.milk !== "None") parts.push(/milk$/i.test(choice.milk) ? choice.milk : choice.milk + " milk");
-    if (selected.extraShot !== false && choice.extraShot) parts.push("extra shot");
-    parts.push(choice.sweetness + " sweetness");
+    if (choice.milk && choice.milk !== "None") parts.push(milkLabel(choice.milk));
+    if (selected.extraShot !== false && choice.extraShot) parts.push("Extra shot");
+    if (choice.sweetness && choice.sweetness !== "Regular") parts.push(choice.sweetness + " sweetness");
     const note = $("notes").value.trim();
-    $("summary").innerHTML = "<b>" + esc(selected.name) + "</b> · " + esc(parts.join(" · ")) + (note ? "<br>Note: " + esc(note) : "");
+    $("summary").innerHTML = '<span class="summary__label">Your order</span><b>' + esc(selected.name) + '</b><span class="summary__parts">' + esc(parts.join(" · ")) + '</span>' + (note ? '<span class="summary__note">Note: ' + esc(note) + '</span>' : "");
   }
 
   try { $("guest").value = localStorage.getItem(NAME_KEY) || ""; } catch (_) {}
@@ -247,18 +282,24 @@
 
   // ---- confirmation + live status ----
   let sub = null, currentOrder = null;
+  function findDrink(o) {
+    return (CFG.menu || []).find(d => d.id === o.drinkId) || (CFG.menu || []).find(d => d.name === o.drink);
+  }
   function renderSummary(o) {
-    const rows = [["Drink", o.drink]];
+    const rows = [];
     // New option groups; older saved orders simply don't have these fields.
     const keys = GROUP_KEYS.slice();
     Object.keys(o).forEach(k => { if (!(k in GROUPS) && ["bean", "temperature", "style"].includes(k) && !keys.includes(k)) keys.push(k); });
-    keys.forEach(k => { if (o[k]) rows.push([(GROUPS[k] && GROUPS[k].label) || (k.charAt(0).toUpperCase() + k.slice(1)), o[k]]); });
-    if (o.milk && o.milk !== "None") rows.push(["Milk", o.milk]);
-    rows.push(["Extra shot", o.extraShot ? "Yes" : "No"]);
-    rows.push(["Sweetness", o.sweetness]);
-    if (o.notes) rows.push(["Note", o.notes]);
-    $("confirm-summary").innerHTML = "<h3>For " + esc(o.guest) + "</h3><dl>" +
-      rows.map(r => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>";
+    keys.forEach(k => { if (o[k]) rows.push([(GROUPS[k] && GROUPS[k].label) || (k.charAt(0).toUpperCase() + k.slice(1)), o[k], k]); });
+    if (o.milk && o.milk !== "None") rows.push(["Milk", milkLabel(o.milk), "milk"]);
+    if (o.extraShot) rows.push(["Extra shot", "Yes", "shot"]);
+    if (o.sweetness) rows.push(["Sweetness", o.sweetness, "sweet"]);
+    if (o.notes) rows.push(["Note", o.notes, "note"]);
+    const d = findDrink(o);
+    const icon = d && d.icon ? '<img class="order-card__icon" src="' + esc(d.icon) + '" alt="">' : "";
+    $("confirm-summary").innerHTML =
+      '<div class="order-card__head">' + icon + '<div><span class="order-card__for">For ' + esc(o.guest) + '</span><h3>' + esc(o.drink) + '</h3></div></div>' +
+      '<dl>' + rows.map(r => "<dt>" + esc(r[0]) + '</dt><dd' + (r[2] === "temperature" && r[1] === "Iced" ? ' class="is-iced"' : "") + ">" + esc(r[1]) + "</dd>").join("") + "</dl>";
   }
   function renderStatus(status) {
     const order = ["queued", "making", "ready"];
@@ -272,16 +313,16 @@
       li.querySelector(".step__dot").textContent = i < idx || (idx === 2 && i === 2) ? "✓" : String(i + 1);
     });
     const title = $("confirm-title");
-    if (status === "ready") title.textContent = "Ready for Pickup! ☕";
-    else if (status === "done") title.textContent = "Enjoy your drink! ✨";
-    else if (status === "making") title.textContent = "Making your drink now…";
-    else title.textContent = "Order received!";
+    if (status === "ready") title.textContent = "Ready for pickup";
+    else if (status === "done") title.textContent = "Enjoy your drink";
+    else if (status === "making") title.textContent = "Making your drink now";
+    else title.textContent = "Order received";
   }
   function showConfirmation(o) {
     currentOrder = o;
     $("order-view").classList.add("hidden");
     $("confirm-view").classList.remove("hidden");
-    $("confirm-for").textContent = "Thanks, " + o.guest + "! We'll call your name when it's ready.";
+    $("confirm-for").textContent = "Thanks, " + o.guest + ". We'll call your name when it's ready.";
     renderSummary(o);
     renderStatus("queued");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -296,7 +337,7 @@
       }
     }, state => {
       $("guest-conn").dataset.state = state;
-      $("guest-conn-text").textContent = state === "offline" ? "Reconnecting… status will update when back online" : "Live status updates automatically";
+      $("guest-conn-text").textContent = state === "offline" ? "Reconnecting… status will update when back online" : "Status updates automatically";
     });
   }
 

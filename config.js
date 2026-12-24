@@ -1,5 +1,5 @@
 /* ============================================================
-   Christmas Coffee Bar — ONE place to customize everything.
+   North Pole Coffee Co. — ONE place to customize everything.
    Edit this file, commit/push, and GitHub Pages updates in ~1 min.
    ============================================================ */
 window.COFFEE_CONFIG = {
@@ -20,61 +20,57 @@ window.COFFEE_CONFIG = {
   },
 
   // ======================================================================
-  //  MENU — *** DRAFT, NOT FINAL ***
-  //  D C is still deciding the menu. Everything below is a working draft.
-  //  The 4 drinks marked enabled: true are the current draft direction:
-  //  plain cortado, caramel cortado, banana latte, one Christmas latte (TBD).
-  //  The original 8 draft drinks are kept below with enabled: false.
+  //  MENU
   // ======================================================================
   // Per drink:
   //   enabled: false   -> hides the drink without deleting it
-  //   milk: [...]      -> milk choices shown for that drink
+  //   icon             -> picture shown on the drink card
+  //   milk: [...]      -> milk recorded for that drink. With a single milk the
+  //                       guest page hides the milk picker and just records it.
   //   defaultMilk      -> which milk is pre-selected
   //   extraShot: false -> hides the extra-shot toggle
   //   groups: {...}    -> optional per-drink overrides for the option groups below
   //        groups: { style: false }                      hides the Style group
   //        groups: { temperature: ["Hot"] }              limits it to these choices
   //        groups: { style: { choices: ["Latte"], default: "Latte" } }
+  //
+  // Milk: oat milk for every drink except the Eggnog Latte, which is made with eggnog.
+  // Every drink offers Hot or Iced.
   menu: [
-    // ---------- DRAFT menu (shown) ----------
-    { id: "cortado",         name: "Cortado",               emoji: "☕", desc: "Equal parts espresso & warm milk",                enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "caramel-cortado", name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png", emoji: "🍯", desc: "Cortado sweetened with caramel",                  enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "banana-latte",    name: "Banana Latte",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk", enabled: true, milk: ["Banana Milk", "Whole", "Oat", "Half-and-Half"], defaultMilk: "Banana Milk" },
-    { id: "christmas-latte", name: "Christmas Latte (TBD)", emoji: "🎄", desc: "Our holiday special — details coming soon",       enabled: true, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-
-    // ---------- Earlier draft drinks (hidden, kept for reference) ----------
-    { id: "latte",            name: "Latte",            emoji: "☕", desc: "Espresso with steamed milk",            enabled: false, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "cappuccino",       name: "Cappuccino",       emoji: "🤎", desc: "Equal parts espresso, milk & foam",     enabled: false, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "americano",        name: "Americano",        emoji: "🖤", desc: "Espresso with hot water",               enabled: false, milk: ["None", "Whole", "Oat", "Half-and-Half"], defaultMilk: "None" },
-    { id: "peppermint-mocha", name: "Peppermint Mocha", emoji: "🍫", desc: "Chocolate, peppermint & espresso",      enabled: false, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "gingerbread-latte",name: "Gingerbread Latte",emoji: "🍪", desc: "Ginger, molasses & warm spice",         enabled: false, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole" },
-    { id: "eggnog-latte",     name: "Eggnog Latte",     emoji: "🥛", desc: "Holiday eggnog with espresso",          enabled: false, milk: ["Whole", "Oat", "Half-and-Half", "None"], defaultMilk: "Whole" },
-    { id: "hot-cocoa",        name: "Hot Cocoa",        emoji: "⛄", desc: "Rich cocoa with marshmallows", kidFriendly: true, enabled: false, milk: ["Whole", "Oat", "Half-and-Half"], defaultMilk: "Whole", extraShot: false },
-    { id: "affogato",         name: "Affogato",         emoji: "🍨", desc: "Vanilla ice cream drowned in espresso", enabled: false, milk: ["None", "Whole", "Oat", "Half-and-Half"], defaultMilk: "None" }
+    { id: "eggnog-latte",      name: "Eggnog Latte",          icon: "assets/icon-eggnog.svg",          emoji: "🥛", desc: "Espresso with creamy holiday eggnog",              enabled: true, milk: ["Eggnog"], defaultMilk: "Eggnog" },
+    { id: "peppermint-mocha",  name: "Peppermint Mocha",      icon: "assets/icon-peppermint.svg",      emoji: "🍫", desc: "Espresso, chocolate & cool peppermint",            enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
+    { id: "seasalt-caramel",   name: "Sea Salt Caramel Latte",icon: "assets/icon-seasalt-caramel.svg", emoji: "🍮", desc: "Caramel espresso with a touch of flaky sea salt",  enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
+    { id: "banana-latte",      name: "Banana Latte",          icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk",  enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
+    { id: "cortado",           name: "Cortado",               icon: "assets/icon-cortado.svg",         emoji: "☕", desc: "Equal parts espresso & silky milk",                enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } },
+    { id: "caramel-cortado",   name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png",   emoji: "🍯", desc: "Cortado sweetened with caramel",                   enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } }
   ],
 
   // ---- Option groups (shown in this order on the guest page) ----
   // Each group: label, choices, default (pre-selected), enabled: false hides it everywhere.
   // Drinks can override a group with their own "groups" entry (see menu notes above).
   // The key ("bean", "temperature", "style") is also the field name saved in each order.
+  // control: "segmented" shows the choices as an iOS-style segmented control.
   optionGroups: {
     // "3 beans": treated as three espresso bean choices. Names are PLACEHOLDERS.
     bean: {
       label: "Beans",
-      choices: ["Bean 1 (TBD)", "Bean 2 (TBD)", "Bean 3 (TBD)"],
-      default: "Bean 1 (TBD)",
+      choices: ["Bean 1", "Bean 2", "Bean 3"],
+      default: "Bean 1",
+      control: "segmented",
       enabled: true
     },
     temperature: {
       label: "Temperature",
       choices: ["Hot", "Iced"],
       default: "Hot",
+      control: "segmented",
       enabled: true
     },
     style: {
       label: "Style",
       choices: ["Latte", "Flat White"],
       default: "Latte",
+      control: "segmented",
       enabled: true
     }
   },

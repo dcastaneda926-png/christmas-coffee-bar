@@ -37,13 +37,14 @@ Easiest swap: overwrite those files in `assets/` with new images that have the s
 `assets/logo-badge.webp` is an optional lighter copy of the header badge (not used by the pages).
 
 ## Change the menu
-> **The menu is a DRAFT and not final.** The current draft shows Cortado, Caramel Cortado,
-> Banana Latte and Christmas Latte (TBD). The earlier 8 draft drinks are still in `config.js`
-> with `enabled: false`.
+> The menu shows six drinks: Eggnog Latte, Peppermint Mocha, Sea Salt Caramel Latte, Banana Latte,
+> Cortado and Caramel Cortado. Every drink can be ordered Hot or Iced. Milk is oat for every drink
+> except the Eggnog Latte, which uses eggnog. With a single milk, the guest page hides the milk
+> picker and just records the milk.
 
 In `config.js`, edit the `menu` list:
 - Hide a drink: set `enabled: false` (set `enabled: true` to bring a hidden drink back)
-- Rename: change `name` (e.g. rename `"Christmas Latte (TBD)"` once it's picked)
+- Rename: change `name`
 - Change the description: edit `desc`
 - Add a drink: copy an existing `{ ... }` block and give it a new `id`
 - Milk choices per drink: edit `milk: [...]` and `defaultMilk`
@@ -51,9 +52,9 @@ In `config.js`, edit the `menu` list:
 
 ### Beans, temperature and style
 The `optionGroups` block in `config.js` sets the choices shown for every drink, in this order:
-- `bean` (Beans): `"Bean 1 (TBD)"`, `"Bean 2 (TBD)"`, `"Bean 3 (TBD)"`. Replace the placeholder names with the real beans.
+- `bean` (Beans): `"Bean 1"`, `"Bean 2"`, `"Bean 3"`. These are placeholders; replace them with the real bean names.
 - `temperature` (Temperature): `"Hot"`, `"Iced"`
-- `style` (Style): `"Latte"`, `"Flat White"`
+- `style` (Style): `"Latte"`, `"Flat White"`. Hidden for the Cortado and Caramel Cortado (`groups: { style: false }`).
 
 For each group you can change `label`, edit/add/remove `choices`, set which one is pre-selected
 with `default`, or hide the group everywhere with `enabled: false`.
