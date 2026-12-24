@@ -10,6 +10,49 @@
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
+<style>
+/* ---------- recipe popup (barista) ---------- */
+.recipe{border:0; padding:0; background:transparent; color:var(--ink); width:min(560px, calc(100% - 32px)); max-width:none; max-height:min(88vh, 860px); margin:auto; overflow:visible}
+.recipe::backdrop{background:rgba(2,30,20,.48); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
+.recipe[open]{animation:recipe-in .28s var(--ease) both}
+@keyframes recipe-in{from{opacity:0; transform:translateY(14px) scale(.98)}to{opacity:1; transform:none}}
+.recipe__sheet{display:flex; flex-direction:column; max-height:min(88vh, 860px); background:var(--cream); border-radius:24px; box-shadow:0 24px 60px rgba(0,0,0,.28); overflow:hidden}
+.recipe__head{display:flex; align-items:flex-start; gap:12px; padding:20px 20px 14px; background:var(--green); color:var(--cream)}
+.recipe__headtext{flex:1; min-width:0}
+.recipe__eyebrow{margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:rgba(252,248,231,.75); overflow-wrap:anywhere}
+.recipe__title{margin:0; font-size:24px; line-height:1.15; font-weight:700; letter-spacing:-.022em; color:var(--cream)}
+.recipe__variant{margin:4px 0 0; font-size:15px; color:rgba(252,248,231,.85)}
+.recipe__close{flex:none; width:36px; height:36px; border-radius:50%; border:0; display:grid; place-items:center; background:rgba(252,248,231,.16); color:var(--cream)}
+.recipe__close:active{background:rgba(252,248,231,.28)}
+.recipe__body{padding:16px 20px 6px; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+.recipe__foot{padding:12px 20px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--cream)}
+.recipe__chips{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px}
+.recipe__callout{margin:0 0 12px; padding:10px 14px; border-radius:14px; background:#fff; border:1px solid var(--line); font-size:16px; overflow-wrap:anywhere}
+.recipe__callout b{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:2px}
+.recipe__callout--note{background:#fff; border-left:4px solid var(--red)}
+.recipe__callout--flag{background:#fbe9ea; border-color:rgba(200,32,42,.25); color:#8f1219; font-weight:600}
+.recipe__card{background:#fff; border:1px solid var(--line); border-radius:18px; padding:14px 16px; margin:0 0 12px; box-shadow:var(--shadow)}
+.recipe__card h3,.recipe__ahead h3{margin:0 0 8px; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+.recipe__cup{margin:-2px 0 8px; font-size:15px; font-weight:600; color:var(--green)}
+.recipe__steps{margin:0; padding-left:24px; font-size:17px; line-height:1.45}
+.recipe__steps li{padding:5px 0}
+.recipe__steps li::marker{color:var(--green); font-weight:700}
+.recipe__ahead{background:var(--cream-2); border:1px solid var(--line); border-radius:18px; padding:14px 16px; margin:0 0 12px}
+.recipe__ahead p{margin:0; font-size:15.5px; line-height:1.45}
+.recipe__ahead .recipe__aheaditem + .recipe__aheaditem{margin-top:10px; padding-top:10px; border-top:1px solid var(--line)}
+.recipe__ahead b{color:var(--green)}
+.recipe__tip{margin:0 0 12px; padding:10px 14px; border-radius:14px; background:var(--green-soft); color:var(--green); font-size:15px; line-height:1.4}
+.recipe__tip b{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:2px}
+.recipe__shared{margin:0 0 12px; font-size:13.5px; color:var(--muted); line-height:1.4}
+.ticket__recipe{grid-column:1 / -1}
+@media (max-width:600px){
+  .recipe{width:100%; margin:auto 0 0; max-height:92dvh}
+  .recipe[open]{animation:recipe-up .3s var(--ease) both}
+  @keyframes recipe-up{from{transform:translateY(40px); opacity:.4}to{transform:none; opacity:1}}
+  .recipe__sheet{max-height:92dvh; border-radius:24px 24px 0 0}
+  .recipe__title{font-size:22px}
+}
+</style>
 </head>
 <body class="barista">
 <main class="wrap wrap--wide">
@@ -49,6 +92,23 @@
 
   <p class="footer"><a href="index.html">Guest ordering page</a> · <span id="backend-name"></span></p>
 </main>
+
+<dialog class="recipe" id="recipe-dialog" aria-labelledby="recipe-title">
+  <div class="recipe__sheet">
+    <div class="recipe__head">
+      <div class="recipe__headtext">
+        <p class="recipe__eyebrow">Recipe · <span id="recipe-guest"></span></p>
+        <h2 class="recipe__title" id="recipe-title"></h2>
+        <p class="recipe__variant" id="recipe-variant"></p>
+      </div>
+      <button type="button" class="recipe__close" id="recipe-close" aria-label="Close recipe">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="recipe__body" id="recipe-body"></div>
+    <div class="recipe__foot"><button type="button" class="btn btn--green btn--block" id="recipe-done">Done</button></div>
+  </div>
+</dialog>
 
 <script src="config.js"></script>
 <script src="app.js"></script>
@@ -119,18 +179,22 @@
     if (o.extraShot) badges.push('<span class="badge badge--shot">+ Extra shot</span>');
     if (o.sweetness) badges.push('<span class="badge">' + esc(o.sweetness) + (o.sweetness === "Regular" ? "" : " sweet") + '</span>');
     const st = o.status;
+    const recipeBtn = '<button type="button" class="btn btn--secondary btn--sm ticket__recipe" data-recipe="' + esc(o.id) + '">Recipe</button>';
     let actions = "";
     if (st === "queued") {
       actions = '<button class="btn btn--cran" data-act="making" data-id="' + esc(o.id) + '">Start Making</button>' +
                 '<button class="btn btn--green" data-act="ready" data-id="' + esc(o.id) + '">Mark Ready</button>';
     } else if (st === "making") {
       actions = '<button class="btn btn--green span2" data-act="ready" data-id="' + esc(o.id) + '">Mark Ready</button>' +
+                recipeBtn +
                 '<button class="btn btn--ghost span2 btn--sm" data-act="queued" data-id="' + esc(o.id) + '">Undo</button>';
     } else if (st === "ready") {
       actions = '<button class="btn btn--gold" data-act="done" data-id="' + esc(o.id) + '">Picked Up / Done</button>' +
-                '<button class="btn btn--ghost" data-act="making" data-id="' + esc(o.id) + '">Undo</button>';
+                '<button class="btn btn--ghost" data-act="making" data-id="' + esc(o.id) + '">Undo</button>' +
+                recipeBtn;
     } else {
-      actions = '<button class="btn btn--ghost span2 btn--sm" data-act="ready" data-id="' + esc(o.id) + '">Undo (back to Ready)</button>';
+      actions = '<button class="btn btn--ghost span2 btn--sm" data-act="ready" data-id="' + esc(o.id) + '">Undo (back to Ready)</button>' +
+                recipeBtn;
     }
     const label = st === "making" ? '<span class="badge badge--status">Making</span>' : "";
     return '<article class="ticket is-' + esc(st) + (newIds.has(o.id) ? " is-new" : "") + '">' +
@@ -167,6 +231,196 @@
   }
   setInterval(tick, 1000);
 
+  // ---- recipes (from Master Chief's recipes, Dec 24) ----
+  const SHARED_NOTE = "All of these assume a 2 oz double. Steam at least 4 oz of milk at a time, so make small hot drinks in pairs.";
+  const ICED_SMALL_NOTE = "For iced flat whites and cortados, use the same amounts with cold milk over ice in an 8–10 oz glass.";
+  const AHEAD = {
+    bananaMilk: { title: "Banana Milk (about 72 oz)", text: "Blend 8 ripe spotted bananas, 7 cups cold whole milk, 3 tbsp condensed milk and ¼ tsp salt in two rounds, 1 minute each. Strain and chill. Shake before using." },
+    bananaFoam: { title: "Banana Cold Foam (7 lattes)", text: "Stir together 1⅓ cups cold heavy cream, ⅔ cup banana milk, 1 tbsp condensed milk and a pinch of salt. Refrigerate. Right before serving, froth until thick but still pourable." },
+    ganache:    { title: "Chocolate Ganache (about 6 mochas)", text: "Melt 100 g of 72% dark chocolate, 100 g heavy cream and 1 tbsp condensed milk in 30-second microwave bursts, stirring until smooth. Rewarm if it thickens." }
+  };
+  const NIECE_NOTE = "Sweeter, for your niece: stir 2 tsp condensed milk into the base.";
+
+  function drinkKey(o) {
+    const id = String(o.drinkId || "").toLowerCase();
+    const name = String(o.drink || "").toLowerCase();
+    const known = ["eggnog-latte", "peppermint-mocha", "peppermint-hot-chocolate", "seasalt-caramel", "banana-latte", "cortado", "caramel-cortado"];
+    if (known.includes(id)) return id;
+    if (/hot chocolate/.test(name)) return "peppermint-hot-chocolate";
+    if (/banana/.test(name)) return "banana-latte";
+    if (/caramel cortado/.test(name)) return "caramel-cortado";
+    if (/cortado/.test(name)) return "cortado";
+    if (/eggnog/.test(name)) return "eggnog-latte";
+    if (/peppermint/.test(name)) return "peppermint-mocha";
+    if (/sea salt|seasalt/.test(name)) return "seasalt-caramel";
+    return "";
+  }
+
+  // Returns { title, variant, cup, steps, notes, ahead, shared, smallHot }
+  function recipeFor(o) {
+    const key = drinkKey(o);
+    const iced = /^iced$/i.test(o.temperature || "") || key === "banana-latte" && !o.temperature;
+    const flat = /flat\s*white/i.test(o.style || "");
+    const r = { title: o.drink || "Drink", variant: "", cup: "", steps: [], notes: [], ahead: [], shared: true, smallHot: false, flags: [] };
+
+    if (key === "banana-latte") {
+      r.ahead.push(AHEAD.bananaMilk);
+      if (flat) {
+        r.title = "Banana Flat White";
+        r.variant = iced ? "Iced · Flat White" : "Hot · Flat White";
+        r.cup = iced ? "8–10 oz glass" : "6 oz cup";
+        r.steps = ["Start with a ristretto double."];
+        if (iced) r.steps.push("Pour the shots over ice.", "Add 3 oz cold banana milk.");
+        else { r.steps.push("Steam 3 oz banana milk to just under 140°F.", "Pour the steamed banana milk over the shots."); r.smallHot = true; }
+        if (iced) r.notes.push(ICED_SMALL_NOTE);
+      } else {
+        const foam = !/^no$/i.test(o.coldFoam || "");
+        r.title = "Iced Banana Latte" + (foam ? " with Cold Foam" : "");
+        r.variant = "Iced · Latte · Cold foam: " + (foam ? "Yes" : "No");
+        r.cup = "Makes 1, 16 oz cup";
+        r.steps = ["Pull 2 shots over ice.", "Add 7 oz banana milk."];
+        if (foam) {
+          r.steps.push("Top with 2–3 oz cold foam.");
+          r.ahead.push(AHEAD.bananaFoam);
+        } else {
+          r.flags.push("No cold foam on this order.");
+        }
+      }
+      return r;
+    }
+
+    if (key === "peppermint-hot-chocolate") {
+      r.title = "Peppermint Hot Chocolate";
+      r.variant = "Hot · No coffee";
+      r.steps = [
+        "Stir 3 tbsp ganache, 1 tbsp condensed milk and 2 tsp peppermint syrup with a splash of hot milk until smooth.",
+        "Add 8 oz steamed milk.",
+        "Top with whipped cream and crushed candy cane."
+      ];
+      r.ahead.push(AHEAD.ganache);
+      r.shared = false; // no espresso in this drink
+      return r;
+    }
+
+    if (key === "peppermint-mocha" || key === "eggnog-latte" || key === "seasalt-caramel") {
+      const label = { "peppermint-mocha": "Peppermint Mocha", "eggnog-latte": "Eggnog Latte", "seasalt-caramel": "Sea Salt Caramel Latte" }[key];
+      r.ahead.push(...(key === "peppermint-mocha" ? [AHEAD.ganache] : []));
+      if (key === "peppermint-mocha") r.notes.push(NIECE_NOTE);
+      if (flat) {
+        r.title = label.replace(/ Latte$/, "") + " Flat White";
+        r.variant = (iced ? "Iced" : "Hot") + " · Flat White";
+        r.cup = iced ? "8–10 oz glass" : "6 oz cup";
+        r.steps = ["Start with a ristretto double."];
+        if (key === "peppermint-mocha") r.steps.push("Stir 1 tbsp ganache and 1 tsp peppermint syrup into the shots.");
+        if (key === "seasalt-caramel") r.steps.push("Stir 1 tbsp caramel syrup and a small pinch of salt into the shots.");
+        if (key === "eggnog-latte") {
+          if (iced) r.steps.push("Pour the shots over ice.", "Add 2 oz cold eggnog and 1 oz cold milk.");
+          else r.steps.push("Steam 2 oz eggnog and 1 oz whole milk to 140–145°F.", "Pour over the shots.", "Top with nutmeg.");
+        } else if (iced) {
+          r.steps.push("Pour the shots over ice.", "Add 3 oz cold oat milk.");
+        } else {
+          r.steps.push("Add 3 oz oat milk, steamed to 130–140°F.");
+        }
+        if (!iced) r.smallHot = true;
+        if (iced) r.notes.push(ICED_SMALL_NOTE);
+        return r;
+      }
+      r.title = label;
+      r.variant = (iced ? "Iced" : "Hot") + " · Latte";
+      if (key === "eggnog-latte") {
+        if (iced) {
+          r.cup = "Iced, 16 oz cup";
+          r.steps = ["Pull 2 shots over ice.", "Add 6 oz cold eggnog.", "Add 1 oz cold milk."];
+        } else {
+          r.cup = "12 oz cup";
+          r.steps = ["Pull 2 shots.", "Steam 5 oz eggnog and 3 oz whole milk to 140–145°F.", "Pour slowly over the 2 shots while swirling.", "Top with nutmeg."];
+        }
+      } else if (key === "peppermint-mocha") {
+        r.cup = "16 oz cup";
+        r.steps = ["Stir 2 tbsp ganache, 2 tsp peppermint syrup and a pinch of salt into 2 hot shots."];
+        if (iced) r.steps.push("Pour the base over ice.", "Add 8 oz cold oat milk.");
+        else r.steps.push("Add 8–9 oz oat milk, steamed to 130–140°F.");
+        r.steps.push("Top with whipped cream and crushed candy cane.");
+      } else {
+        r.cup = "16 oz cup";
+        r.steps = ["Stir 1½–2 tbsp caramel syrup and ⅛ tsp flaky sea salt into 2 hot shots."];
+        if (iced) r.steps.push("Pour the base over ice.", "Add 8 oz cold oat milk.");
+        else r.steps.push("Add 9 oz oat milk, steamed to 130–140°F.");
+        r.steps.push("Top with caramel drizzle and salt flakes.");
+      }
+      return r;
+    }
+
+    if (key === "cortado" || key === "caramel-cortado") {
+      const caramel = key === "caramel-cortado";
+      r.title = caramel ? "Caramel Cortado" : "Cortado";
+      r.variant = iced ? "Iced" : "Hot";
+      r.cup = iced ? "8–10 oz glass" : "6 oz cup";
+      if (caramel) r.steps.push("Pull 2 shots.", "Stir 2 tsp caramel syrup and a tiny pinch of salt into the shots.");
+      else r.steps.push("Pull 2 shots.");
+      if (iced) {
+        r.steps.push("Pour the shots over ice.", "Add 2 oz cold oat milk.");
+        r.notes.push(ICED_SMALL_NOTE);
+      } else {
+        r.steps.push("Add 2 oz oat milk, steamed to 130–140°F with very little foam.");
+        r.smallHot = true;
+      }
+      return r;
+    }
+
+    r.variant = [o.temperature, o.style].filter(Boolean).join(" · ");
+    r.steps = [];
+    r.shared = false;
+    r.flags.push("No recipe saved for this drink.");
+    return r;
+  }
+
+  const recipeDialog = $("recipe-dialog");
+  function openRecipe(o) {
+    const r = recipeFor(o);
+    $("recipe-guest").textContent = "For " + (o.guest || "Guest");
+    $("recipe-title").textContent = r.title;
+    $("recipe-variant").textContent = r.variant;
+
+    const chips = [];
+    if (o.temperature) chips.push('<span class="badge badge--temperature' + (/^iced$/i.test(o.temperature) ? " is-iced" : "") + '">' + (/^iced$/i.test(o.temperature) ? ICE : "") + esc(o.temperature) + '</span>');
+    if (o.style) chips.push('<span class="badge badge--style">' + esc(o.style) + '</span>');
+    if (o.coldFoam) chips.push('<span class="badge">Cold Foam: ' + esc(o.coldFoam) + '</span>');
+    if (o.bean) chips.push('<span class="badge badge--bean">' + esc(o.bean) + '</span>');
+    if (o.milk && o.milk !== "None" && drinkKey(o) !== "peppermint-hot-chocolate") chips.push('<span class="badge badge--milk">' + esc(/^eggnog$/i.test(o.milk) ? "Eggnog" : (/milk$/i.test(o.milk) ? o.milk : o.milk + " milk")) + '</span>');
+    if (o.extraShot) chips.push('<span class="badge badge--shot">+ Extra shot</span>');
+
+    let html = chips.length ? '<div class="recipe__chips">' + chips.join("") + '</div>' : "";
+    html += '<p class="recipe__callout"><b>Guest</b>' + esc(o.guest || "Guest") + '</p>';
+    if (o.notes) html += '<p class="recipe__callout recipe__callout--note"><b>Special request</b>' + esc(o.notes) + '</p>';
+    if (o.extraShot) html += '<p class="recipe__callout recipe__callout--flag">Extra shot requested. The recipe below is the standard amount.</p>';
+    r.flags.forEach(f => { html += '<p class="recipe__callout recipe__callout--flag">' + esc(f) + '</p>'; });
+
+    if (r.steps.length) {
+      html += '<div class="recipe__card"><h3>Steps</h3>' + (r.cup ? '<p class="recipe__cup">' + esc(r.cup) + '</p>' : "") +
+        '<ol class="recipe__steps">' + r.steps.map(s => "<li>" + esc(s) + "</li>").join("") + '</ol></div>';
+    }
+    r.notes.forEach(n => { html += '<p class="recipe__tip"><b>Note</b>' + esc(n) + '</p>'; });
+    if (r.ahead.length) {
+      html += '<div class="recipe__ahead"><h3>Make ahead</h3>' + r.ahead.map(a =>
+        '<div class="recipe__aheaditem"><p><b>' + esc(a.title) + '</b><br>' + esc(a.text) + '</p></div>').join("") + '</div>';
+    }
+    if (r.shared) html += '<p class="recipe__shared">' + esc(SHARED_NOTE) + (r.smallHot ? " This is a small hot drink, so make it in a pair." : "") + '</p>';
+    $("recipe-body").innerHTML = html;
+    $("recipe-body").scrollTop = 0;
+    if (!recipeDialog.open) {
+      if (typeof recipeDialog.showModal === "function") recipeDialog.showModal();
+      else recipeDialog.setAttribute("open", "");
+    }
+  }
+  function closeRecipe() {
+    if (typeof recipeDialog.close === "function") recipeDialog.close();
+    else recipeDialog.removeAttribute("open");
+  }
+  $("recipe-close").addEventListener("click", closeRecipe);
+  $("recipe-done").addEventListener("click", closeRecipe);
+  recipeDialog.addEventListener("click", e => { if (e.target === recipeDialog) closeRecipe(); });
+
   // ---- actions ----
   function showErr(msg) { const e = $("action-error"); e.textContent = msg; e.classList.toggle("hidden", !msg); }
   async function send(evt, key) {
@@ -177,9 +431,16 @@
     finally { busy.delete(key); }
   }
   document.addEventListener("click", e => {
+    const rb = e.target.closest("[data-recipe]");
+    if (rb) { const o = orders.find(x => x.id === rb.dataset.recipe); if (o) openRecipe(o); return; }
     const b = e.target.closest("[data-act]");
     if (!b) return;
     newIds.delete(b.dataset.id);
+    // "Start Making" (queued -> making) also opens the recipe for that order.
+    if (b.dataset.act === "making") {
+      const o = orders.find(x => x.id === b.dataset.id);
+      if (o && o.status === "queued") openRecipe(o);
+    }
     send({ type: "status", id: b.dataset.id, status: b.dataset.act, ts: Date.now() }, b.dataset.id);
   });
   $("clear-completed").addEventListener("click", () => {
