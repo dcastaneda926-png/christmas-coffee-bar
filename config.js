@@ -35,12 +35,12 @@ window.COFFEE_CONFIG = {
   //        groups: { style: { choices: ["Latte"], default: "Latte" } }
   //
   // Milk: oat milk for every drink except the Eggnog Latte, which is made with eggnog.
-  // Every drink offers Hot or Iced.
+  // Every drink offers Hot or Iced, except the Banana Latte, which is iced only.
   menu: [
     { id: "eggnog-latte",      name: "Eggnog Latte",          icon: "assets/icon-eggnog.svg",          emoji: "🥛", desc: "Espresso with creamy holiday eggnog",              enabled: true, milk: ["Eggnog"], defaultMilk: "Eggnog" },
     { id: "peppermint-mocha",  name: "Peppermint Mocha",      icon: "assets/icon-peppermint.svg",      emoji: "🍫", desc: "Espresso, chocolate & cool peppermint",            enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
     { id: "seasalt-caramel",   name: "Sea Salt Caramel Latte",icon: "assets/icon-seasalt-caramel.svg", emoji: "🍮", desc: "Caramel espresso with a touch of flaky sea salt",  enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
-    { id: "banana-latte",      name: "Banana Latte",          icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk",  enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
+    { id: "banana-latte",      name: "Banana Latte",          icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk, served iced", enabled: true, milk: ["Oat"], defaultMilk: "Oat", groups: { temperature: ["Iced"] } },
     { id: "cortado",           name: "Cortado",               icon: "assets/icon-cortado.svg",         emoji: "☕", desc: "Equal parts espresso & silky milk",                enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } },
     { id: "caramel-cortado",   name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png",   emoji: "🍯", desc: "Cortado sweetened with caramel",                   enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } }
   ],
