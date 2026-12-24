@@ -33,6 +33,7 @@ window.COFFEE_CONFIG = {
   //        groups: { style: false }                      hides the Style group
   //        groups: { temperature: ["Hot"] }              limits it to these choices
   //        groups: { style: { choices: ["Latte"], default: "Latte" } }
+  //        groups: { coldFoam: true }                    shows a group that is off by default (enabled: false)
   //
   // Milk: oat milk for every drink except the Eggnog Latte, which is made with eggnog.
   // Every drink offers Hot or Iced, except the Ice Banana Latte w/ Banana Cold Foam, which is iced only.
@@ -44,18 +45,20 @@ window.COFFEE_CONFIG = {
   ],
 
   menu: [
-    { id: "eggnog-latte",      name: "Eggnog Latte",          icon: "assets/icon-eggnog.svg",          emoji: "🥛", desc: "Espresso with creamy holiday eggnog", section: "evening", enabled: true, milk: ["Eggnog"], defaultMilk: "Eggnog" },
-    { id: "peppermint-mocha",  name: "Peppermint Mocha",      icon: "assets/icon-peppermint.svg",      emoji: "🍫", desc: "Espresso, chocolate & cool peppermint", section: "evening", enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
-    { id: "seasalt-caramel",   name: "Sea Salt Caramel Latte",icon: "assets/icon-seasalt-caramel.svg", emoji: "🍮", desc: "Caramel espresso with a touch of flaky sea salt", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
-    { id: "banana-latte",      name: "Ice Banana Latte w/ Banana Cold Foam", icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk, served iced", section: "daytime", enabled: true, milk: ["Oat"], defaultMilk: "Oat", groups: { temperature: ["Iced"] } },
-    { id: "cortado",           name: "Cortado",               icon: "assets/icon-cortado.svg",         emoji: "☕", desc: "Equal parts espresso & silky milk", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } },
-    { id: "caramel-cortado",   name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png",   emoji: "🍯", desc: "Cortado sweetened with caramel", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } }
+    { id: "eggnog-latte",      name: "Eggnog Latte",          icon: "assets/icon-eggnog.svg",          emoji: "🥛", desc: "Espresso with creamy holiday eggnog", section: "evening", enabled: true, milk: ["Eggnog"], defaultMilk: "Eggnog", groups: { bean: false } },
+    { id: "peppermint-mocha",  name: "Peppermint Mocha",      icon: "assets/icon-peppermint.svg",      emoji: "🍫", desc: "Espresso, chocolate & cool peppermint", section: "evening", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { bean: false } },
+    { id: "seasalt-caramel",   name: "Sea Salt Caramel Latte",icon: "assets/icon-seasalt-caramel.svg", emoji: "🍮", desc: "Caramel espresso with a touch of flaky sea salt", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { bean: false } },
+    { id: "banana-latte",      name: "Ice Banana Latte w/ Banana Cold Foam", icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk, served iced", section: "daytime", enabled: true, milk: ["Oat"], defaultMilk: "Oat", groups: { temperature: ["Iced"], bean: false, style: false, coldFoam: { choices: ["Yes", "No"], default: "Yes" } } },
+    { id: "cortado",           name: "Cortado",               icon: "assets/icon-cortado.svg",         emoji: "☕", desc: "Equal parts espresso & silky milk", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false, bean: { choices: ["Light Roast", "Dark Roast"], default: "Light Roast" } } },
+    { id: "caramel-cortado",   name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png",   emoji: "🍯", desc: "Cortado sweetened with caramel", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false, bean: false } }
   ],
 
   // ---- Option groups (shown in this order on the guest page) ----
-  // Each group: label, choices, default (pre-selected), enabled: false hides it everywhere.
+  // Each group: label, choices, default (pre-selected), enabled: false hides it everywhere
+  // (a drink can still switch it on with groups: { key: true } or its own choices).
   // Drinks can override a group with their own "groups" entry (see menu notes above).
-  // The key ("bean", "temperature", "style") is also the field name saved in each order.
+  // The key ("bean", "temperature", "style", "coldFoam") is also the field name saved in each order.
+  // Beans are offered only on the Cortado (Light Roast / Dark Roast); every other drink hides them.
   // control: "segmented" shows the choices as an iOS-style segmented control.
   optionGroups: {
     // "3 beans": treated as three espresso bean choices. Names are PLACEHOLDERS.
@@ -79,11 +82,21 @@ window.COFFEE_CONFIG = {
       default: "Latte",
       control: "segmented",
       enabled: true
+    },
+    // Off by default; only the Ice Banana Latte w/ Banana Cold Foam turns it on.
+    coldFoam: {
+      label: "Cold Foam",
+      choices: ["Yes", "No"],
+      default: "Yes",
+      control: "segmented",
+      enabled: false
     }
   },
 
   // ---- Other options ----
   options: {
+    // Sweetness picker is off for every drink (Dec 24). Set sweetnessEnabled: true to bring it back.
+    sweetnessEnabled: false,
     sweetness: ["Regular", "Light", "Sugar-Free"],
     defaultSweetness: "Regular",
     noteMaxLength: 80,

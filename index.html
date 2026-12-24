@@ -111,6 +111,7 @@
   const $ = id => document.getElementById(id);
   const menu = (CFG.menu || []).filter(d => d.enabled !== false);
   const OPTS = CFG.options || {};
+  const SWEET_ON = OPTS.sweetnessEnabled !== false;
   const STORE_KEY = "xmas-coffee-last-order";
   const NAME_KEY = "xmas-coffee-guest-name";
 
@@ -128,14 +129,15 @@
   }
 
   // Resolve a group for a drink, honouring per-drink overrides:
-  //   groups: { key: false } | { key: [choices] } | { key: { choices, default } }
+  //   groups: { key: false } | { key: [choices] } | { key: { choices, default } } | { key: true }
+  // A group with enabled: false is hidden everywhere unless the drink opts in with an override.
   function resolveGroup(d, key) {
     const g = GROUPS[key] || {};
-    if (g.enabled === false) return null;
     let choices = Array.isArray(g.choices) ? g.choices.slice() : [];
     let def = g.default;
     const ov = d && d.groups ? d.groups[key] : undefined;
     if (ov === false) return null;
+    if (g.enabled === false && (ov === undefined || ov === null)) return null;
     if (Array.isArray(ov)) choices = ov.slice();
     else if (ov && typeof ov === "object") {
       if (ov.enabled === false) return null;
@@ -221,9 +223,14 @@
     $("shot-chips").innerHTML = chip("shot", "no", "No", true) + chip("shot", "yes", "Yes, please", false);
     $("shot-group").classList.toggle("hidden", !shotAllowed);
 
-    const sweets = OPTS.sweetness || ["Regular", "Light", "Sugar-Free"];
-    choice.sweetness = sweets.includes(OPTS.defaultSweetness) ? OPTS.defaultSweetness : sweets[0];
-    $("sweet-chips").innerHTML = sweets.map(s => chip("sweet", s, s, s === choice.sweetness)).join("");
+    if (SWEET_ON) {
+      const sweets = OPTS.sweetness || ["Regular", "Light", "Sugar-Free"];
+      choice.sweetness = sweets.includes(OPTS.defaultSweetness) ? OPTS.defaultSweetness : sweets[0];
+      $("sweet-chips").innerHTML = sweets.map(s => chip("sweet", s, s, s === choice.sweetness)).join("");
+    } else {
+      choice.sweetness = "";
+      $("sweet-group").classList.add("hidden");
+    }
 
     renderOptionGroups(d);
 
@@ -245,7 +252,7 @@
   function updateSummary() {
     if (!selected) return;
     const parts = [];
-    GROUP_KEYS.forEach(key => { if (groupShown[key] && groupChoice[key]) parts.push(groupChoice[key]); });
+    GROUP_KEYS.forEach(key => { if (groupShown[key] && groupChoice[key]) { const v = groupChoice[key]; parts.push(/^(yes|no)$/i.test(v) ? ((GROUPS[key] && GROUPS[key].label) || key) + ": " + v : v); } });
     if (choice.milk && choice.milk !== "None") parts.push(milkLabel(choice.milk));
     if (selected.extraShot !== false && choice.extraShot) parts.push("Extra shot");
     if (choice.sweetness && choice.sweetness !== "Regular") parts.push(choice.sweetness + " sweetness");
@@ -277,7 +284,7 @@
       ...selectedGroups(),
       milk: choice.milk || "None",
       extraShot: selected.extraShot !== false ? !!choice.extraShot : false,
-      sweetness: choice.sweetness,
+      ...(SWEET_ON && choice.sweetness ? { sweetness: choice.sweetness } : {}),
       notes: $("notes").value.trim().slice(0, OPTS.noteMaxLength || 80),
       ts: Date.now()
     };

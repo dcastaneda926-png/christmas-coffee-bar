@@ -108,7 +108,11 @@
     const gkeys = Object.keys(GROUPS);
     ["temperature", "style", "bean"].forEach(k => { if (!gkeys.includes(k)) gkeys.push(k); });
     gkeys.forEach(k => {
-      if (o[k]) badges.push('<span class="badge badge--' + esc(k) + (k === "temperature" && /^iced$/i.test(o[k]) ? " is-iced" : "") + '">' + (k === "temperature" && /^iced$/i.test(o[k]) ? ICE : "") + esc(o[k]) + '</span>');
+      if (o[k]) {
+        // Yes/No answers (e.g. Cold Foam) need their label so the barista knows what they mean.
+        const txt = /^(yes|no)$/i.test(o[k]) ? ((GROUPS[k] && GROUPS[k].label) || k) + ": " + o[k] : o[k];
+        badges.push('<span class="badge badge--' + esc(k) + (k === "temperature" && /^iced$/i.test(o[k]) ? " is-iced" : "") + '">' + (k === "temperature" && /^iced$/i.test(o[k]) ? ICE : "") + esc(txt) + '</span>');
+      }
     });
     if (o.milk && o.milk !== "None") badges.push('<span class="badge badge--milk">' + esc(/^eggnog$/i.test(o.milk) ? "Eggnog" : (/milk$/i.test(o.milk) ? o.milk : o.milk + ' milk')) + '</span>');
     else badges.push('<span class="badge">No milk</span>');
