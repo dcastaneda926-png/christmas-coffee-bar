@@ -37,7 +37,7 @@ Easiest swap: overwrite those files in `assets/` with new images that have the s
 `assets/logo-badge.webp` is an optional lighter copy of the header badge (not used by the pages).
 
 ## Change the menu
-> The menu shows six drinks: Eggnog Latte, Peppermint Mocha, Sea Salt Caramel Latte, Banana Latte,
+> The menu shows six drinks: Eggnog Latte, Peppermint Mocha, Sea Salt Caramel Latte, Ice Banana Latte w/ Banana Cold Foam,
 > Cortado and Caramel Cortado. Every drink can be ordered Hot or Iced. Milk is oat for every drink
 > except the Eggnog Latte, which uses eggnog. With a single milk, the guest page hides the milk
 > picker and just records the milk.

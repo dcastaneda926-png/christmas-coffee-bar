@@ -35,7 +35,7 @@ window.COFFEE_CONFIG = {
   //        groups: { style: { choices: ["Latte"], default: "Latte" } }
   //
   // Milk: oat milk for every drink except the Eggnog Latte, which is made with eggnog.
-  // Every drink offers Hot or Iced, except the Banana Latte, which is iced only.
+  // Every drink offers Hot or Iced, except the Ice Banana Latte w/ Banana Cold Foam, which is iced only.
   // Menu sections, shown in this order on the guest page. Each drink's "section" matches a section id.
   menuSections: [
     { id: "daytime", name: "Daytime" },
@@ -47,7 +47,7 @@ window.COFFEE_CONFIG = {
     { id: "eggnog-latte",      name: "Eggnog Latte",          icon: "assets/icon-eggnog.svg",          emoji: "🥛", desc: "Espresso with creamy holiday eggnog", section: "evening", enabled: true, milk: ["Eggnog"], defaultMilk: "Eggnog" },
     { id: "peppermint-mocha",  name: "Peppermint Mocha",      icon: "assets/icon-peppermint.svg",      emoji: "🍫", desc: "Espresso, chocolate & cool peppermint", section: "evening", enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
     { id: "seasalt-caramel",   name: "Sea Salt Caramel Latte",icon: "assets/icon-seasalt-caramel.svg", emoji: "🍮", desc: "Caramel espresso with a touch of flaky sea salt", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat" },
-    { id: "banana-latte",      name: "Banana Latte",          icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk, served iced", section: "daytime", enabled: true, milk: ["Oat"], defaultMilk: "Oat", groups: { temperature: ["Iced"] } },
+    { id: "banana-latte",      name: "Ice Banana Latte w/ Banana Cold Foam", icon: "assets/icon-banana.svg",          emoji: "🍌", desc: "Espresso with homemade Korean-style banana milk, served iced", section: "daytime", enabled: true, milk: ["Oat"], defaultMilk: "Oat", groups: { temperature: ["Iced"] } },
     { id: "cortado",           name: "Cortado",               icon: "assets/icon-cortado.svg",         emoji: "☕", desc: "Equal parts espresso & silky milk", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } },
     { id: "caramel-cortado",   name: "Caramel Cortado",       icon: "assets/icon-caramel-candy.png",   emoji: "🍯", desc: "Cortado sweetened with caramel", section: "all-day", enabled: true, milk: ["Oat"],    defaultMilk: "Oat", groups: { style: false } }
   ],
